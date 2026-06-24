@@ -2,6 +2,7 @@ import { useLessonStore } from '../stores/lessonStore';
 import { useSettingsStore } from '../stores/settingsStore';
 import { useAudio } from '../hooks/useAudio';
 import { Play, CheckCircle2, Lock } from 'lucide-react';
+import { CustomTooltip } from '../components/Tooltip';
 
 export function LearnPage() {
   const { lessons, currentLesson, setCurrentLesson } = useLessonStore();
@@ -48,9 +49,13 @@ export function LearnPage() {
                   </p>
                 </div>
                 {isLocked ? (
-                  <Lock size={20} className={darkMode ? 'text-dark-textMuted' : 'text-light-textMuted'} />
+                  <CustomTooltip content="Complete previous lesson to unlock" side="top">
+                    <Lock size={20} className={darkMode ? 'text-dark-textMuted' : 'text-light-textMuted'} />
+                  </CustomTooltip>
                 ) : lesson.completed ? (
-                  <CheckCircle2 size={20} className="text-green-500" />
+                  <CustomTooltip content="Lesson completed" side="top">
+                    <CheckCircle2 size={20} className="text-green-500" />
+                  </CustomTooltip>
                 ) : null}
               </div>
 

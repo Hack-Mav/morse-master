@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { encodeToMorse, validateEncodable } from '../utils/encoder';
 import { useSettingsStore } from '../stores/settingsStore';
 import { Copy, Check, AlertCircle } from 'lucide-react';
+import { CustomTooltip } from '../components/Tooltip';
 
 export function EncoderPage() {
   const { darkMode } = useSettingsStore();
@@ -47,7 +48,9 @@ export function EncoderPage() {
             <div className={`mt-2 flex items-center space-x-2 text-sm ${
               darkMode ? 'text-dark-warning' : 'text-light-warning'
             }`}>
-              <AlertCircle size={16} />
+              <CustomTooltip content="These characters cannot be converted to Morse code" side="top">
+                <AlertCircle size={16} />
+              </CustomTooltip>
               <span>Unsupported characters: {unsupportedChars.join(', ')}</span>
             </div>
           )}
