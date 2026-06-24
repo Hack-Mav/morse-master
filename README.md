@@ -35,6 +35,7 @@ An interactive web application for learning and practicing Morse code through pr
 - **Icons**: Lucide React 1.21.0
 - **Animations**: Framer Motion 12.41.0
 - **Forms**: React Hook Form 7.80.0
+- **UI Components**: Radix UI (Alert Dialog, Tooltip)
 - **PWA**: Vite PWA Plugin 1.3.0
 
 ## Installation
@@ -92,11 +93,11 @@ npm run dev
 morse-master/
 ├── src/
 │   ├── app/              # App root component
-│   ├── components/       # Reusable components (Navbar, Footer)
+│   ├── components/       # Reusable components (Navbar, Footer, ConfirmDialog, Tooltip)
 │   ├── data/            # Static data (lessons, characters, quizzes)
 │   ├── hooks/           # Custom React hooks
 │   ├── layouts/         # Page layouts
-│   ├── pages/           # Page components
+│   ├── pages/           # Page components (HomePage, LearnPage, EncoderPage, DecoderPage, ListeningPage, FlashcardsPage, ProgressPage, SettingsPage)
 │   ├── stores/          # Zustand state management
 │   ├── types/           # TypeScript type definitions
 │   ├── utils/           # Utility functions
