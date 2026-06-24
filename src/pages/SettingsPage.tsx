@@ -1,5 +1,6 @@
 import { useSettingsStore } from '../stores/settingsStore';
 import { Volume2, Palette, RotateCcw } from 'lucide-react';
+import { ConfirmDialog } from '../components/ConfirmDialog';
 
 export function SettingsPage() {
   const { darkMode, theme, playbackSpeed, frequency, setTheme, setPlaybackSpeed, setFrequency, resetSettings } = useSettingsStore();
@@ -92,26 +93,34 @@ export function SettingsPage() {
                 onChange={(e) => setFrequency(parseInt(e.target.value))}
                 className="w-full"
               />
-              <div className="flex justify-between text-xs mt-1">
-                <span>400 Hz</span>
-                <span>600 Hz</span>
-                <span>1000 Hz</span>
+              <div className="relative text-xs mt-1">
+                <span className="absolute left-0">400 Hz</span>
+                <span className="absolute left-1/3 -translate-x-1/2">600 Hz</span>
+                <span className="absolute left-2/3 -translate-x-1/2">800 Hz</span>
+                <span className="absolute right-0">1000 Hz</span>
               </div>
             </div>
           </div>
         </div>
 
-        <button
-          onClick={resetSettings}
-          className={`flex items-center space-x-2 px-4 py-2 rounded-md transition-colors ${
-            darkMode
-              ? 'bg-dark-error text-white hover:bg-dark-error/80'
-              : 'bg-light-error text-white hover:bg-light-error/80'
-          }`}
+        <ConfirmDialog
+          title="Reset All Settings"
+          description="This will restore all settings to their default values. This action cannot be undone."
+          onConfirm={resetSettings}
+          confirmText="Reset"
+          cancelText="Cancel"
         >
-          <RotateCcw size={16} />
-          <span>Reset All Settings</span>
-        </button>
+          <button
+            className={`flex items-center space-x-2 px-4 py-2 rounded-md transition-colors ${
+              darkMode
+                ? 'bg-dark-error text-white hover:bg-dark-error/80'
+                : 'bg-light-error text-white hover:bg-light-error/80'
+            }`}
+          >
+            <RotateCcw size={16} />
+            <span>Reset All Settings</span>
+          </button>
+        </ConfirmDialog>
       </div>
     </div>
   );
