@@ -9,7 +9,7 @@ export function MainLayout() {
   return (
     <div className={`min-h-screen flex flex-col ${darkMode ? 'bg-dark-bg text-dark-text' : 'bg-light-bg text-light-text'}`}>
       <Navbar />
-      <main className="container mx-auto px-4 py-8 flex-grow">
+      <main className="container mx-auto px-4 py-8 flex-grow max-w-6xl">
         <Outlet />
       </main>
       <Footer />

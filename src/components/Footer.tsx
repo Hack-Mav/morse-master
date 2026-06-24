@@ -8,7 +8,7 @@ export function Footer() {
     <footer className={`border-t mt-auto ${
       darkMode ? 'bg-dark-surface border-dark-border' : 'bg-light-surface border-light-border'
     }`}>
-      <div className="container mx-auto px-4 py-6">
+      <div className="container mx-auto px-4 py-6 max-w-6xl">
         <div className="flex flex-col md:flex-row items-center justify-between gap-4">
           <div className={`text-sm ${darkMode ? 'text-dark-textMuted' : 'text-light-textMuted'}`}>
             <p>&copy; 2026 MorseMaster. Learn Morse code interactively.</p>
