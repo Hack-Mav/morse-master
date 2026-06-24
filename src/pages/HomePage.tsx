@@ -5,7 +5,7 @@ import { useProgressStore } from '../stores/progressStore';
 import { useLessonStore } from '../stores/lessonStore';
 import { encodeToMorse } from '../utils/encoder';
 import { decodeFromMorse } from '../utils/decoder';
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 
 export function HomePage() {
   const { darkMode } = useSettingsStore();
@@ -20,6 +20,8 @@ export function HomePage() {
     ? decodeFromMorse(translatorInput)
     : encodeToMorse(translatorInput);
 
+  const [currentFactIndex, setCurrentFactIndex] = useState(0);
+
   const morseFacts = [
     "Morse code was invented by Samuel Morse in the 1830s.",
     "The most common letter in English, 'E', is just a single dot in Morse code.",
@@ -27,8 +29,31 @@ export function HomePage() {
     "The original Morse code had numbers longer than letters to reduce errors.",
     "Morse code is still used by amateur radio operators worldwide.",
     "The letter 'Q' (--- ·) is used as a prosign to start a transmission.",
+    "The distress signal CQD was used before SOS became standard.",
+    "Morse code can be transmitted using light, sound, or electrical signals.",
+    "The shortest Morse code sequence is 'E' (.) and the longest is numbers like '0' (-----).",
+    "International Morse code was standardized at the International Telegraph Conference in 1865.",
+    "The space between letters is equal to 3 dots, while space between words is 7 dots.",
+    "Morse code was used extensively in World War II for military communications.",
+    "The V for Victory signal (···- ···) was used as a propaganda symbol during WWII.",
+    "Morse code is still officially recognized by the International Telecommunication Union.",
+    "The Titanic used Morse code to send distress signals after hitting the iceberg.",
+    "A skilled Morse code operator can send 20-30 words per minute.",
+    "Morse code doesn't use punctuation marks in its original form.",
+    "The code for 'HELP' is ···· · ·-·· ·--·.",
+    "Morse code was adapted for use with telegraphs in the mid-19th century.",
+    "The International Morse Code differs from American Morse Code.",
   ];
-  const randomFact = morseFacts[0];
+
+  useEffect(() => {
+    const interval = setInterval(() => {
+      setCurrentFactIndex((prev) => (prev + 1) % morseFacts.length);
+    }, 60000); // Rotate every 10 seconds
+
+    return () => clearInterval(interval);
+  }, []);
+
+  const randomFact = morseFacts[currentFactIndex];
 
   const features = [
     {
