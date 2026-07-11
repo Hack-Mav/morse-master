@@ -8,8 +8,11 @@ export function MainLayout() {
 
   return (
     <div className={`min-h-screen flex flex-col ${darkMode ? 'bg-dark-bg text-dark-text' : 'bg-light-bg text-light-text'}`}>
+      <a href="#main-content" className="skip-link">
+        Skip to main content
+      </a>
       <Navbar />
-      <main className="container mx-auto px-4 py-8 flex-grow max-w-6xl">
+      <main id="main-content" tabIndex={-1} className="container mx-auto px-4 py-8 flex-grow max-w-6xl">
         <Outlet />
       </main>
       <Footer />
