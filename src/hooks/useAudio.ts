@@ -7,6 +7,11 @@ interface UseAudioOptions {
   onEnd?: () => void;
 }
 
+interface ActiveSource {
+  oscillator: OscillatorNode;
+  gainNode: GainNode;
+}
+
 export function useAudio(options: UseAudioOptions = {}) {
   const {
     frequency = AUDIO_TIMING.DEFAULT_FREQUENCY,
@@ -17,9 +22,8 @@ export function useAudio(options: UseAudioOptions = {}) {
   const [isPlaying, setIsPlaying] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const audioContextRef = useRef<AudioContext | null>(null);
-  const oscillatorRef = useRef<OscillatorNode | null>(null);
-  const gainNodeRef = useRef<GainNode | null>(null);
-  const timeoutRef = useRef<number | null>(null);
+  const activeSourcesRef = useRef<ActiveSource[]>([]);
+  const endTimeoutRef = useRef<number | null>(null);
 
   // Initialize AudioContext
   const initAudioContext = useCallback(() => {
@@ -32,29 +36,30 @@ export function useAudio(options: UseAudioOptions = {}) {
     return audioContextRef.current;
   }, []);
 
-  // Play a single tone
-  const playTone = useCallback((duration: number, freq: number) => {
-    const ctx = initAudioContext();
-    if (!ctx) return;
+  // Stop playback
+  const stop = useCallback(() => {
+    if (endTimeoutRef.current) {
+      clearTimeout(endTimeoutRef.current);
+      endTimeoutRef.current = null;
+    }
 
-    const oscillator = ctx.createOscillator();
-    const gainNode = ctx.createGain();
+    activeSourcesRef.current.forEach(({ oscillator, gainNode }) => {
+      try {
+        oscillator.stop();
+      } catch {
+        // Oscillator may already be stopped
+      }
+      try {
+        oscillator.disconnect();
+        gainNode.disconnect();
+      } catch {
+        // Nodes may already be disconnected
+      }
+    });
+    activeSourcesRef.current = [];
 
-    oscillator.type = 'sine';
-    oscillator.frequency.setValueAtTime(freq, ctx.currentTime);
-    
-    gainNode.gain.setValueAtTime(0.3, ctx.currentTime);
-    gainNode.gain.exponentialRampToValueAtTime(0.01, ctx.currentTime + duration / 1000);
-
-    oscillator.connect(gainNode);
-    gainNode.connect(ctx.destination);
-
-    oscillator.start(ctx.currentTime);
-    oscillator.stop(ctx.currentTime + duration / 1000);
-
-    oscillatorRef.current = oscillator;
-    gainNodeRef.current = gainNode;
-  }, [initAudioContext]);
+    setIsPlaying(false);
+  }, []);
 
   // Play morse code
   const playMorse = useCallback(async (morse: string) => {
@@ -79,55 +84,55 @@ export function useAudio(options: UseAudioOptions = {}) {
       await ctx.resume();
     }
 
+    stop();
     setIsPlaying(true);
     setError(null);
 
     const timing = morseToAudioTiming(morse, speed);
-    let currentTime = 0;
+    let offsetMs = 0;
 
-    timing.forEach((value, index) => {
-      const isTone = index % 2 === 1;
-      
+    const sources: ActiveSource[] = [];
+
+    for (let i = 0; i < timing.length; i += 2) {
+      const duration = timing[i];
+      const isTone = timing[i + 1] === 1;
+      const offsetSec = offsetMs / 1000;
+
       if (isTone) {
-        const duration = timing[index - 1];
-        timeoutRef.current = setTimeout(() => {
-          playTone(duration, frequency);
-        }, currentTime);
-        currentTime += duration;
-      } else {
-        currentTime += value;
+        const oscillator = ctx.createOscillator();
+        const gainNode = ctx.createGain();
+
+        oscillator.type = 'sine';
+        oscillator.frequency.setValueAtTime(frequency, ctx.currentTime);
+
+        gainNode.gain.setValueAtTime(0.3, ctx.currentTime + offsetSec);
+        gainNode.gain.exponentialRampToValueAtTime(0.01, ctx.currentTime + offsetSec + duration / 1000);
+
+        oscillator.connect(gainNode);
+        gainNode.connect(ctx.destination);
+
+        oscillator.start(ctx.currentTime + offsetSec);
+        oscillator.stop(ctx.currentTime + offsetSec + duration / 1000);
+
+        oscillator.onended = () => {
+          oscillator.disconnect();
+          gainNode.disconnect();
+        };
+
+        sources.push({ oscillator, gainNode });
       }
-    });
+
+      offsetMs += duration;
+    }
+
+    activeSourcesRef.current = sources;
 
     // Schedule end callback
-    timeoutRef.current = setTimeout(() => {
-      setIsPlaying(false);
+    endTimeoutRef.current = window.setTimeout(() => {
+      stop();
       onEnd?.();
-    }, currentTime);
-  }, [frequency, speed, initAudioContext, playTone, onEnd]);
-
-  // Stop playback
-  const stop = useCallback(() => {
-    if (timeoutRef.current) {
-      clearTimeout(timeoutRef.current);
-      timeoutRef.current = null;
-    }
-    
-    if (oscillatorRef.current) {
-      try {
-        oscillatorRef.current.stop();
-      } catch {
-        // Oscillator may already be stopped
-      }
-      oscillatorRef.current = null;
-    }
-    
-    if (gainNodeRef.current) {
-      gainNodeRef.current = null;
-    }
-    
-    setIsPlaying(false);
-  }, []);
+    }, offsetMs);
+  }, [frequency, speed, initAudioContext, onEnd, stop]);
 
   // Cleanup on unmount
   useEffect(() => {

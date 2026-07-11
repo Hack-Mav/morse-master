@@ -100,15 +100,38 @@ export function exportData(): string {
 }
 
 /**
+ * Validate that a value is a JSON string representing a plain object.
+ * This prevents importing arbitrary or non-object data into localStorage.
+ */
+function isValidStorageValue(value: unknown): value is string {
+  if (typeof value !== 'string') return false;
+  try {
+    const parsed = JSON.parse(value);
+    return parsed !== null && typeof parsed === 'object' && !Array.isArray(parsed);
+  } catch {
+    return false;
+  }
+}
+
+/**
  * Import morsemaster data from JSON
  */
 export function importData(jsonString: string): boolean {
   try {
     const data = JSON.parse(jsonString);
+    if (!data || typeof data !== 'object' || Array.isArray(data)) {
+      throw new Error('Import data must be a plain object');
+    }
     Object.entries(data).forEach(([key, value]) => {
-      if (key.startsWith(STORAGE_PREFIX) && typeof value === 'string') {
-        localStorage.setItem(key, value);
+      if (!key.startsWith(STORAGE_PREFIX)) {
+        console.warn(`Skipping key outside app namespace: ${key}`);
+        return;
       }
+      if (!isValidStorageValue(value)) {
+        console.warn(`Skipping invalid localStorage value for key ${key}`);
+        return;
+      }
+      localStorage.setItem(key, value);
     });
     return true;
   } catch (error) {

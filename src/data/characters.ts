@@ -63,40 +63,6 @@ export const MORSE_MAP: Record<string, string> = {
   "\n": "\n"            // Newline (preserved)
 };
 
-// Helper function to convert morse pattern to audio timing
-// Returns array of [duration, type] where type is 0 for silence, 1 for tone
-function morseToAudioPattern(morse: string): number[] {
-  const pattern: number[] = [];
-  const DOT_DURATION = 100; // ms
-  const DASH_DURATION = 300; // ms
-  const SYMBOL_GAP = 100; // ms
-  const LETTER_GAP = 300; // ms
-  const WORD_GAP = 700; // ms
-
-  for (let i = 0; i < morse.length; i++) {
-    const char = morse[i];
-    if (char === '.') {
-      pattern.push(DOT_DURATION, 1); // tone
-      pattern.push(SYMBOL_GAP, 0); // silence
-    } else if (char === '-') {
-      pattern.push(DASH_DURATION, 1); // tone
-      pattern.push(SYMBOL_GAP, 0); // silence
-    } else if (char === ' ') {
-      pattern.push(LETTER_GAP, 0); // silence
-    } else if (char === '/') {
-      pattern.push(WORD_GAP, 0); // silence
-    }
-  }
-
-  // Remove trailing silence
-  if (pattern.length >= 2 && pattern[pattern.length - 1] === 0) {
-    pattern.pop();
-    pattern.pop();
-  }
-
-  return pattern;
-}
-
 export const CHARACTERS: Character[] = Object.entries(MORSE_MAP).map(([symbol, morse]) => {
   let category: string;
   if (symbol === ' ' || symbol === '\n') {
@@ -112,7 +78,6 @@ export const CHARACTERS: Character[] = Object.entries(MORSE_MAP).map(([symbol, m
   return {
     symbol,
     morse,
-    audioPattern: morseToAudioPattern(morse),
     category,
   };
 });
