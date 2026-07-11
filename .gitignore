@@ -10,9 +10,11 @@ lerna-debug.log*
 node_modules
 dist
 dist-ssr
+dev-dist
 *.local
 
 # Editor directories and files
+.windsurf/
 .vscode/*
 !.vscode/extensions.json
 .idea
@@ -24,4 +26,6 @@ dist-ssr
 *.sw?
 
 # Deployment files
-app.yaml
+
+# Documentation
+codebase-critique.md
