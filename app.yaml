@@ -1,0 +1,113 @@
+runtime: nodejs22
+service: morse-master
+instance_class: F1
+
+handlers:
+  # Generated JS/CSS assets with immutable hashing
+  - url: /assets
+    static_dir: dist/assets
+    secure: always
+    http_headers:
+      Cache-Control: "public, max-age=31536000, immutable"
+
+  # PWA screenshots referenced by the manifest
+  - url: /screenshots
+    static_dir: dist/screenshots
+    secure: always
+    mime_type: image/png
+    http_headers:
+      Cache-Control: "public, max-age=31536000, immutable"
+
+  # Service worker (must not be cached)
+  - url: /sw.js
+    static_files: dist/sw.js
+    upload: dist/sw.js
+    secure: always
+    mime_type: application/javascript
+    http_headers:
+      Cache-Control: "public, max-age=0, must-revalidate"
+
+  # Workbox library (hashed filename)
+  - url: /workbox-*.js
+    static_files: dist/workbox-*.js
+    upload: dist/workbox-*.js
+    secure: always
+    mime_type: application/javascript
+    http_headers:
+      Cache-Control: "public, max-age=31536000, immutable"
+
+  # PWA icons and other root-level images
+  - url: /pwa-*.png
+    static_files: dist/pwa-*.png
+    upload: dist/pwa-*.png
+    secure: always
+    mime_type: image/png
+    http_headers:
+      Cache-Control: "public, max-age=31536000, immutable"
+
+  - url: /maskable-icon-*.png
+    static_files: dist/maskable-icon-*.png
+    upload: dist/maskable-icon-*.png
+    secure: always
+    mime_type: image/png
+    http_headers:
+      Cache-Control: "public, max-age=31536000, immutable"
+
+  - url: /apple-touch-icon-*.png
+    static_files: dist/apple-touch-icon-*.png
+    upload: dist/apple-touch-icon-*.png
+    secure: always
+    mime_type: image/png
+    http_headers:
+      Cache-Control: "public, max-age=31536000, immutable"
+
+  # Favicon and other root-level assets
+  - url: /favicon.ico
+    static_files: dist/favicon.ico
+    upload: dist/favicon.ico
+    secure: always
+    http_headers:
+      Cache-Control: "public, max-age=31536000, immutable"
+
+  - url: /icon.svg
+    static_files: dist/icon.svg
+    upload: dist/icon.svg
+    secure: always
+    http_headers:
+      Cache-Control: "public, max-age=31536000, immutable"
+
+  - url: /icons.svg
+    static_files: dist/icons.svg
+    upload: dist/icons.svg
+    secure: always
+    http_headers:
+      Cache-Control: "public, max-age=31536000, immutable"
+
+  # Web app manifest
+  - url: /manifest.webmanifest
+    static_files: dist/manifest.webmanifest
+    upload: dist/manifest.webmanifest
+    mime_type: application/manifest+json
+    secure: always
+    http_headers:
+      Cache-Control: "public, max-age=0, must-revalidate"
+
+  # Serve index.html for all other routes (SPA routing)
+  - url: /.*
+    static_files: dist/index.html
+    upload: dist/index.html
+    secure: always
+    http_headers:
+      Cache-Control: "public, max-age=0, must-revalidate"
+
+automatic_scaling:
+  min_instances: 0
+  max_instances: 10
+  target_cpu_utilization: 0.6
+  target_throughput_utilization: 0.6
+
+env_variables:
+  NODE_ENV: production
+
+# Optional: Configure caching
+default_expiration: "7d"
