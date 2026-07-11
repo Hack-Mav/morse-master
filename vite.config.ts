@@ -1,4 +1,4 @@
-import { defineConfig } from 'vite'
+import { defineConfig } from 'vitest/config'
 import react from '@vitejs/plugin-react'
 import { VitePWA } from 'vite-plugin-pwa'
 
@@ -8,27 +8,67 @@ export default defineConfig({
     react(),
     VitePWA({
       registerType: 'autoUpdate',
-      includeAssets: ['favicon.ico', 'apple-touch-icon.png', 'mask-icon.svg'],
+      injectRegister: false,
+      includeAssets: ['screenshots/*.png'],
       manifest: {
+        id: 'morse-master',
         name: 'MorseMaster',
         short_name: 'Morse',
         description: 'Learn Morse code through interactive lessons and practice',
-        theme_color: '#007ACC',
-        background_color: '#1E1E1E',
+        start_url: '/',
+        scope: '/',
         display: 'standalone',
+        display_override: ['window-controls-overlay', 'standalone'],
+        background_color: '#1E1E1E',
+        theme_color: '#007ACC',
         icons: [
           {
-            src: 'pwa-192x192.png',
-            sizes: '192x192',
-            type: 'image/png'
+            src: 'icon.svg',
+            sizes: '512x512',
+            type: 'image/svg+xml',
+            purpose: 'any'
+          }
+        ],
+        protocol_handlers: [
+          {
+            protocol: 'web+morsemaster',
+            url: '/decoder?input=%s'
+          }
+        ],
+        screenshots: [
+          {
+            src: 'screenshots/desktop.png',
+            sizes: '1219x763',
+            type: 'image/png',
+            form_factor: 'wide',
+            label: 'MorseMaster desktop'
           },
           {
-            src: 'pwa-512x512.png',
-            sizes: '512x512',
-            type: 'image/png'
+            src: 'screenshots/mobile.png',
+            sizes: '400x845',
+            type: 'image/png',
+            form_factor: 'narrow',
+            label: 'MorseMaster mobile'
           }
         ]
+      },
+      pwaAssets: {
+        image: 'public/icon.svg',
+        injectThemeColor: false,
+        overrideManifestIcons: true
+      },
+      devOptions: {
+        enabled: true
+      },
+      workbox: {
+        navigateFallback: 'index.html',
+        globPatterns: ['**/*.{js,css,html,ico,png,svg,webmanifest}']
       }
     })
   ],
+  test: {
+    environment: 'node',
+    include: ['tests/**/*.test.ts'],
+    globals: false,
+  },
 })
