@@ -1,5 +1,4 @@
 export interface UserProgress {
-  currentLesson: number;
   completedLessons: number[];
   accuracy: number;
   streak: number;

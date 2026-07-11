@@ -67,27 +67,3 @@ export function validateStreakDay(
 ): boolean {
   return practiceMinutes >= threshold;
 }
-
-/**
- * Sanitize user input to prevent XSS
- * @param input - User input string
- * @returns Sanitized string
- */
-export function sanitizeInput(input: string): string {
-  return input
-    .replace(/</g, '&lt;')
-    .replace(/>/g, '&gt;')
-    .replace(/"/g, '&quot;')
-    .replace(/'/g, '&#x27;')
-    .replace(/\//g, '&#x2F;');
-}
-
-/**
- * Validate if a character is supported
- * @param char - Character to check
- * @returns True if character is in the Morse dictionary
- */
-export function isSupportedCharacter(char: string): boolean {
-  const supported = /^[A-Z0-9 .,?!'/:&:;=+\-_"$]$/;
-  return supported.test(char.toUpperCase());
-}

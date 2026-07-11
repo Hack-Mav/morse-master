@@ -1,4 +1,5 @@
 import { create } from 'zustand';
+import { persist } from 'zustand/middleware';
 
 interface SettingsState {
   theme: 'light' | 'dark';
@@ -24,37 +25,44 @@ const initialState: SettingsState = {
   resetSettings: () => {},
 };
 
-export const useSettingsStore = create<SettingsState>((set) => ({
-  ...initialState,
-  
-  setTheme: (theme) => {
-    set({ theme, darkMode: theme === 'dark' });
-  },
-  
-  setPlaybackSpeed: (speed) => {
-    set({ playbackSpeed: speed });
-  },
-  
-  setFrequency: (frequency) => {
-    set({ frequency });
-  },
-  
-  toggleDarkMode: () => {
-    set((state) => {
-      const newDarkMode = !state.darkMode;
-      return {
-        darkMode: newDarkMode,
-        theme: newDarkMode ? 'dark' : 'light',
-      };
-    });
-  },
-  
-  resetSettings: () => {
-    set({
-      theme: 'dark',
-      playbackSpeed: 1,
-      frequency: 600,
-      darkMode: true,
-    });
-  },
-}));
+export const useSettingsStore = create<SettingsState>()(
+  persist(
+    (set) => ({
+      ...initialState,
+
+      setTheme: (theme) => {
+        set({ theme, darkMode: theme === 'dark' });
+      },
+
+      setPlaybackSpeed: (speed) => {
+        set({ playbackSpeed: speed });
+      },
+
+      setFrequency: (frequency) => {
+        set({ frequency });
+      },
+
+      toggleDarkMode: () => {
+        set((state) => {
+          const newDarkMode = !state.darkMode;
+          return {
+            darkMode: newDarkMode,
+            theme: newDarkMode ? 'dark' : 'light',
+          };
+        });
+      },
+
+      resetSettings: () => {
+        set({
+          theme: 'dark',
+          playbackSpeed: 1,
+          frequency: 600,
+          darkMode: true,
+        });
+      },
+    }),
+    {
+      name: 'morsemaster_settings',
+    }
+  )
+);
