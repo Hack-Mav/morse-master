@@ -33,8 +33,9 @@ export function DecoderPage() {
 
       <div className="space-y-6">
         <div>
-          <label className="block text-sm font-medium mb-2">Enter Morse Code</label>
+          <label htmlFor="decoder-input" className="block text-sm font-medium mb-2">Enter Morse Code</label>
           <textarea
+            id="decoder-input"
             value={input}
             onChange={(e) => handleInputChange(e.target.value)}
             placeholder="Enter Morse code (use . for dot, - for dash, space between letters, / between words)"
@@ -63,9 +64,10 @@ export function DecoderPage() {
         </div>
 
         <div>
-          <label className="block text-sm font-medium mb-2">Decoded Text</label>
+          <label htmlFor="decoder-output" className="block text-sm font-medium mb-2">Decoded Text</label>
           <div className="relative">
             <textarea
+              id="decoder-output"
               value={output}
               readOnly
               className={`w-full h-40 p-4 rounded-lg border resize-none ${
@@ -82,7 +84,7 @@ export function DecoderPage() {
                   ? 'bg-dark-primary text-white hover:bg-dark-primary/80 disabled:opacity-50'
                   : 'bg-light-primary text-white hover:bg-light-primary/80 disabled:opacity-50'
               }`}
-              title="Copy to clipboard"
+              aria-label="Copy decoded text to clipboard"
             >
               {copied ? <Check size={20} /> : <Copy size={20} />}
             </button>

@@ -33,8 +33,9 @@ export function EncoderPage() {
 
       <div className="space-y-6">
         <div>
-          <label className="block text-sm font-medium mb-2">Enter Text</label>
+          <label htmlFor="encoder-input" className="block text-sm font-medium mb-2">Enter Text</label>
           <textarea
+            id="encoder-input"
             value={input}
             onChange={(e) => handleInputChange(e.target.value)}
             placeholder="Type your text here..."
@@ -49,7 +50,9 @@ export function EncoderPage() {
               darkMode ? 'text-dark-warning' : 'text-light-warning'
             }`}>
               <CustomTooltip content="These characters cannot be converted to Morse code" side="top">
-                <AlertCircle size={16} />
+                <span tabIndex={0} aria-label="Unsupported characters warning" role="img" className="inline-flex">
+                  <AlertCircle size={16} />
+                </span>
               </CustomTooltip>
               <span>Unsupported characters: {unsupportedChars.join(', ')}</span>
             </div>
@@ -57,9 +60,10 @@ export function EncoderPage() {
         </div>
 
         <div>
-          <label className="block text-sm font-medium mb-2">Morse Code</label>
+          <label htmlFor="encoder-output" className="block text-sm font-medium mb-2">Morse Code</label>
           <div className="relative">
             <textarea
+              id="encoder-output"
               value={output}
               readOnly
               className={`w-full h-40 p-4 rounded-lg border resize-none font-mono ${
@@ -76,7 +80,7 @@ export function EncoderPage() {
                   ? 'bg-dark-primary text-white hover:bg-dark-primary/80 disabled:opacity-50'
                   : 'bg-light-primary text-white hover:bg-light-primary/80 disabled:opacity-50'
               }`}
-              title="Copy to clipboard"
+              aria-label="Copy Morse code to clipboard"
             >
               {copied ? <Check size={20} /> : <Copy size={20} />}
             </button>

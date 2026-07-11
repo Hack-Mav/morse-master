@@ -5,7 +5,7 @@ import { useProgressStore } from '../stores/progressStore';
 import { useLessonStore } from '../stores/lessonStore';
 import { encodeToMorse } from '../utils/encoder';
 import { decodeFromMorse } from '../utils/decoder';
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useMemo } from 'react';
 
 export function HomePage() {
   const { darkMode } = useSettingsStore();
@@ -22,7 +22,7 @@ export function HomePage() {
 
   const [currentFactIndex, setCurrentFactIndex] = useState(0);
 
-  const morseFacts = [
+  const morseFacts = useMemo(() => [
     "Morse code was invented by Samuel Morse in the 1830s.",
     "The most common letter in English, 'E', is just a single dot in Morse code.",
     "SOS (··· --- ···) was chosen because it's easy to transmit and recognize.",
@@ -43,19 +43,19 @@ export function HomePage() {
     "The code for 'HELP' is ···· · ·-·· ·--·.",
     "Morse code was adapted for use with telegraphs in the mid-19th century.",
     "The International Morse Code differs from American Morse Code.",
-  ];
+  ], []);
 
   useEffect(() => {
     const interval = setInterval(() => {
       setCurrentFactIndex((prev) => (prev + 1) % morseFacts.length);
-    }, 60000); // Rotate every 10 seconds
+    }, 10000); // Rotate every 10 seconds
 
     return () => clearInterval(interval);
-  }, []);
+  }, [morseFacts.length]);
 
   const randomFact = morseFacts[currentFactIndex];
 
-  const features = [
+  const features = useMemo(() => [
     {
       title: 'Learn Morse Code',
       description: 'Progressive lessons from basics to advanced',
@@ -92,7 +92,7 @@ export function HomePage() {
       icon: BarChart3,
       link: '/progress',
     },
-  ];
+  ], []);
 
   return (
     <div className="max-w-6xl mx-auto space-y-8">
@@ -239,6 +239,7 @@ export function HomePage() {
           </h3>
           <button
             onClick={() => setTranslatorMode(translatorMode === 'text' ? 'morse' : 'text')}
+            aria-label="Switch translator mode"
             className={`px-3 py-1 rounded text-sm transition-colors ${
               darkMode 
                 ? 'bg-dark-primary text-white hover:bg-dark-primary/80' 
@@ -253,6 +254,7 @@ export function HomePage() {
             type="text"
             value={translatorInput}
             onChange={(e) => setTranslatorInput(e.target.value)}
+            aria-label={translatorMode === 'text' ? 'Text to convert to Morse' : 'Morse code to decode'}
             placeholder={translatorMode === 'text' ? 'Type text to convert...' : 'Type Morse code...'}
             className={`w-full p-3 rounded border ${
               darkMode 
